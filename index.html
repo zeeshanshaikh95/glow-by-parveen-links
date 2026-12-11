@@ -118,6 +118,7 @@
         border: 1px solid var(--card-border);
         border-radius: 20px;
         text-decoration: none; color: var(--ink);
+        font: inherit; font-family: inherit; text-align: left; cursor: pointer;
         box-shadow: 0 8px 22px rgba(204, 51, 116, 0.10);
         transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
       }
@@ -135,6 +136,7 @@
       .icon-insta { background: linear-gradient(45deg, #f9ce34 0%, #ee2a7b 48%, #6228d7 100%); }
       .icon-review { background: linear-gradient(135deg, #ffcf5c, #f59e0b); color: #fff; }
       .icon-form { background: linear-gradient(135deg, #ffb9dd, var(--accent)); }
+      .icon-pay { background: linear-gradient(135deg, #2fbf71, #0e9f6e); }
 
       .link-text { flex: 1; min-width: 0; text-align: left; }
       .link-title { font-size: 16.5px; font-weight: 700; line-height: 1.25; }
@@ -143,7 +145,7 @@
       .arrow { flex: none; color: #e7549a; display: grid; place-items: center; }
       .arrow svg { width: 20px; height: 20px; }
 
-      /* Primary CTA — Order */
+      /* Primary CTA — Pay Now */
       .link-card--primary {
         background: linear-gradient(135deg, #e7549a 0%, var(--accent) 55%, var(--accent-dark) 100%);
         border-color: rgba(255,255,255,.35); color: #fff;
@@ -156,20 +158,50 @@
       .link-card--primary .arrow { color: #fff; }
       .link-card--primary:hover { border-color: rgba(255,255,255,.55); box-shadow: 0 20px 40px rgba(204,51,116,.45); }
 
-      /* Coming-soon form slot.
-         TO ACTIVATE: replace this <div class="link-card link-card--soon"> block in index.html
-         with an <a class="link-card" href="PASTE-FORM-URL-HERE"> ... </a> (copy the Review card). */
-      .link-card--soon {
-        border-style: dashed; border-color: #f3a8cd; background: rgba(255,255,255,.72);
-        box-shadow: none; cursor: default;
+      /* Pay Now modal */
+      .pay-backdrop {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(51, 24, 36, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        display: grid; place-items: center; padding: 18px;
       }
-      .link-card--soon:hover { transform: none; box-shadow: none; border-color: #f3a8cd; }
-      .link-card--soon .link-icon { opacity: .75; }
-      .badge-soon {
-        flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .12em;
-        color: var(--accent-dark); background: var(--pink-light);
-        border: 1px solid #ffc7e3; padding: 5px 9px; border-radius: 9999px;
+      .pay-backdrop[hidden] { display: none; }
+      .pay-sheet {
+        position: relative; width: 100%; max-width: 400px; max-height: 92dvh; overflow-y: auto;
+        background: #fff; border-radius: 26px; padding: 26px 22px 22px; text-align: center;
+        box-shadow: 0 24px 60px rgba(51, 24, 36, 0.35); border: 1px solid var(--card-border);
       }
+      .pay-close {
+        position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 9999px;
+        border: 1px solid #ffc7e3; background: var(--pink-light); color: var(--accent-dark);
+        display: grid; place-items: center; cursor: pointer; font: inherit;
+      }
+      .pay-close svg { width: 18px; height: 18px; }
+      .pay-brand { display: flex; align-items: center; justify-content: center; gap: 10px; }
+      .pay-brand img { width: 44px; height: 44px; border-radius: 9999px; object-fit: contain; background: var(--pink-light); border: 1px solid #ffc7e3; padding: 4px; }
+      .pay-brand .pay-name { text-align: left; }
+      .pay-brand .pay-name strong { display: block; font-size: 15.5px; line-height: 1.25; }
+      .pay-brand .pay-name span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+      .pay-sheet h2 { font-family: "Playfair Display", Georgia, serif; font-size: 24px; margin-top: 16px; }
+      .pay-qr { width: min(280px, 74vw); height: auto; margin: 14px auto 0; display: block; border: 1px solid var(--pink-light); border-radius: 16px; }
+      .pay-scan { margin-top: 10px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+      .upi-row {
+        margin-top: 16px; display: flex; align-items: center; gap: 8px;
+        background: var(--pink-softer); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 12px;
+      }
+      .upi-row code { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; color: var(--ink); word-break: break-all; text-align: left; }
+      .upi-copy {
+        flex: none; appearance: none; border: 1px solid #ffc7e3; background: #fff; color: var(--accent-dark);
+        font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 12px; border-radius: 9999px; cursor: pointer;
+      }
+      .pay-note { min-height: 17px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--accent-dark); }
+      .pay-bank { margin-top: 2px; font-size: 12px; color: var(--muted); }
+      .pay-app-btn {
+        display: block; margin-top: 14px; padding: 15px 18px; border-radius: 16px;
+        background: linear-gradient(135deg, #e7549a 0%, var(--accent) 55%, var(--accent-dark) 100%);
+        color: #fff; font-size: 15.5px; font-weight: 700; text-decoration: none;
+        box-shadow: 0 12px 26px rgba(204, 51, 116, 0.35);
+      }
+      .pay-app-btn:active { transform: scale(0.99); }
 
       .share-row { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
       .share-btn {
@@ -223,8 +255,20 @@
       <p class="intro">Handcrafted with love — everything you need is right here.</p>
 
       <nav class="links" aria-label="Glow by Parveen links">
+        <!-- PAY NOW -->
+        <button class="link-card link-card--primary" type="button" id="payBtn" aria-haspopup="dialog" aria-label="Pay now via UPI — view QR code">
+          <span class="link-icon icon-pay" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"/><circle cx="16.5" cy="14" r="1.3" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <span class="link-text">
+            <span class="link-title">Pay Now</span>
+            <span class="link-sub" style="display:block">UPI QR · parveen Shaikh (Parro)</span>
+          </span>
+          <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+
         <!-- ORDER -->
-        <a class="link-card link-card--primary" href="https://glowbyparveen.store/shop" aria-label="Order now — shop Glow by Parveen products">
+        <a class="link-card" href="https://glowbyparveen.store/shop" aria-label="Order now — shop Glow by Parveen products">
           <span class="link-icon icon-shop" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>
           </span>
@@ -259,17 +303,17 @@
           <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
         </a>
 
-        <!-- FORM — coming soon. Send the form URL and this card becomes a tappable link. -->
-        <div class="link-card link-card--soon" aria-label="Order form, coming soon">
+        <!-- ORDER FORM -->
+        <a class="link-card" href="https://docs.google.com/forms/d/e/1FAIpQLSdSUjmL988wk-jGXY_BzgBSGfxcu9PueUiSRVSUr852l_D0kQ/viewform?fbzx=-3899107019697580963" target="_blank" rel="noopener" aria-label="Open the Glow by Parveen order form (opens in new tab)">
           <span class="link-icon icon-form" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
           </span>
           <span class="link-text">
             <span class="link-title">Order Form</span>
-            <span class="link-sub" style="display:block">Coming soon</span>
+            <span class="link-sub" style="display:block">Fill &amp; place your order</span>
           </span>
-          <span class="badge-soon">SOON</span>
-        </div>
+          <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        </a>
       </nav>
 
       <div class="share-row">
@@ -285,6 +329,32 @@
         <p class="love">Made with love, for your glow</p>
       </footer>
     </main>
+
+    <!-- PAY NOW modal -->
+    <div class="pay-backdrop" id="payModal" hidden>
+      <div class="pay-sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+        <button class="pay-close" id="payClose" type="button" aria-label="Close payment QR">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="pay-brand">
+          <img src="logo.png" alt="" width="44" height="44" />
+          <span class="pay-name">
+            <strong>parveen Shaikh (Parro)</strong>
+            <span>Glow by Parveen</span>
+          </span>
+        </div>
+        <h2 id="payTitle">Pay with UPI</h2>
+        <img class="pay-qr" src="pay-qr.png" alt="UPI QR code for parveen Shaikh — shaikhparveenismail-1@okhdfcbank" width="1230" height="1230" />
+        <p class="pay-scan">Scan to pay with any UPI app</p>
+        <div class="upi-row">
+          <code id="upiId">shaikhparveenismail-1@okhdfcbank</code>
+          <button class="upi-copy" id="copyUpi" type="button">Copy</button>
+        </div>
+        <p class="pay-note" id="copyNote" role="status" aria-live="polite"></p>
+        <p class="pay-bank">Abhyudaya Cooperative Bank Ltd · 7484</p>
+        <a class="pay-app-btn" href="upi://pay?pa=shaikhparveenismail-1@okhdfcbank&amp;pn=parveen%20Shaikh%20(Parro)&amp;cu=INR">Pay with UPI app</a>
+      </div>
+    </div>
 
     <script>
       (function () {
@@ -305,6 +375,43 @@
             }).catch(function () { note.textContent = url; });
           } else {
             note.textContent = url;
+          }
+        });
+      })();
+
+      (function () {
+        var payBtn = document.getElementById("payBtn");
+        var modal = document.getElementById("payModal");
+        var closeBtn = document.getElementById("payClose");
+        var copyBtn = document.getElementById("copyUpi");
+        var copyNote = document.getElementById("copyNote");
+        var upiId = document.getElementById("upiId").textContent.trim();
+
+        function openPay() {
+          modal.hidden = false;
+          document.body.style.overflow = "hidden";
+          closeBtn.focus();
+        }
+        function closePay() {
+          modal.hidden = true;
+          document.body.style.overflow = "";
+          payBtn.focus();
+        }
+
+        payBtn.addEventListener("click", openPay);
+        closeBtn.addEventListener("click", closePay);
+        modal.addEventListener("click", function (e) { if (e.target === modal) closePay(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closePay(); });
+
+        copyBtn.addEventListener("click", function () {
+          function done() {
+            copyNote.textContent = "UPI ID copied";
+            setTimeout(function () { copyNote.textContent = ""; }, 2500);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(upiId).then(done).catch(function () { copyNote.textContent = upiId; });
+          } else {
+            copyNote.textContent = upiId;
           }
         });
       })();
