@@ -4,6 +4,13 @@ QR multilink page for Glow by Parveen. Static single page, hosted on GitHub Page
 
 Live: https://my.glowbyparveen.store/
 
+Hosting: Cloudflare Pages project `glow-by-parveen-links`
+(glow-by-parveen-links.pages.dev) with custom domain my.glowbyparveen.store —
+Cloudflare issues/renews the Let's Encrypt certificate automatically.
+DNS (Namecheap): `my` CNAME → `glow-by-parveen-links.pages.dev`.
+This GitHub repo is the source/backup copy; redeploy by zipping this folder
+(excl. CNAME/.git) and uploading a new deployment to the Pages project.
+
 ## Links
 
 | Card | URL |
